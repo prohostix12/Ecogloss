@@ -149,9 +149,12 @@ SIMPLE_JWT = {
 }
 
 # Origins allowed to call the API (the React dev server by default).
-CORS_ALLOWED_ORIGINS = os.environ.get(
-    "CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
-).split(",")
+# Spaces and a trailing slash are trimmed, and a blank value is ignored, since either would stop Django starting.
+CORS_ALLOWED_ORIGINS = [
+    o.strip().rstrip("/")
+    for o in os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+    if o.strip()
+]
 
 # Text messages for verifying mobile numbers (see accounts/sms.py). Off until an SMS provider is set up: sign-up then
 # still checks that the number looks like a real Indian mobile and isn't used by another account, but sends no code.
