@@ -38,7 +38,7 @@ export default function LoginPopup() {
   if (!loginOpen) return null
   const close = () => setLoginOpen(false)
   return (
-    <dialog ref={dialog} aria-label="Sign in to EcoGloss" onCancel={(e) => { e.preventDefault(); close() }} onPointerDown={(e) => e.target === dialog.current && close()}
+    <dialog ref={dialog} aria-label="Sign in" onCancel={(e) => { e.preventDefault(); close() }} onPointerDown={(e) => e.target === dialog.current && close()}
       className="m-auto w-[calc(100%-2rem)] max-w-[760px] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-transparent p-0 animate-fade-up backdrop:bg-black/60">
       <div className="relative">
         <AuthCard onDone={close} />

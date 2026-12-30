@@ -3,13 +3,20 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from .models import FAQ, SiteSettings
+from .models import FAQ, SiteContent, SiteSettings
 from .serializers import ContactCreateSerializer, FAQSerializer, PublicSettingsSerializer
 
 
 class PublicSettingsView(APIView):
     def get(self, request):
         return Response(PublicSettingsSerializer(SiteSettings.load()).data)
+
+
+class ContentView(APIView):
+    """Every section of website content the admin has edited: {"home": {...}, "footer": {...}}."""
+
+    def get(self, request):
+        return Response({c.key: c.data for c in SiteContent.objects.all()})
 
 
 class FAQListView(generics.ListAPIView):

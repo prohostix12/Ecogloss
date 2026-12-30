@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 // Hosts the 3D hero scene. three.js loads on its own, after the rest of the page.
 // `controls` receives { reset } once the scene is running.
-export default function BottleStage({ active, onSelect, onPhase, onAway, controls, className = '' }) {
+export default function BottleStage({ active, onSelect, onPhase, onAway, controls, fallback = '/product/2.jpg', className = '' }) {
   const host = useRef(null)
   const stage = useRef(null)
   const latest = useRef(active)
@@ -44,10 +44,10 @@ export default function BottleStage({ active, onSelect, onPhase, onAway, control
   useEffect(() => { latest.current = active; stage.current?.setActive(active) }, [active])
 
   return (
-    <div className={className} role="img" aria-label="EcoGloss UTR and CLR 500 ml bottles in 3D">
+    <div className={className} role="img" aria-label="EcoGloss bottles in 3D">
       <div ref={host} className={`absolute inset-0 touch-pan-y cursor-grab active:cursor-grabbing transition-opacity duration-700 ${state === 'ready' ? 'opacity-100' : 'opacity-0'}`} />
       {state === 'failed' && (
-        <img src="/product/2.jpg" alt="" className="absolute inset-0 w-full h-full object-contain lg:object-right mix-blend-multiply"
+        <img src={fallback} alt="" className="absolute inset-0 w-full h-full object-contain lg:object-right mix-blend-multiply"
           style={{ maskImage: 'radial-gradient(ellipse at center, #000 45%, transparent 72%)', WebkitMaskImage: 'radial-gradient(ellipse at center, #000 45%, transparent 72%)' }} />
       )}
     </div>

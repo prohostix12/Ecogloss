@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useContent } from '../context/ContentContext.jsx'
 import useFetch from '../lib/useFetch.js'
 
 // The admin edits the questions (Admin → FAQs). These are only shown if they can't be loaded.
@@ -33,6 +34,7 @@ export function FAQItem({ q, a, defaultOpen = false }) {
 /** `showAll`: a short list with a "View all" link (home, support). Without it, every question (the FAQ page). */
 export default function FAQ({ showAll = true }) {
   const { data, error } = useFetch('/faqs/')
+  const c = useContent('faq')
   const all = error ? FALLBACK : data
   if (!all) return <div className="bg-white min-h-[24rem]" aria-busy="true" />
   if (!all.length) return null // the admin has hidden every question
@@ -41,9 +43,9 @@ export default function FAQ({ showAll = true }) {
     <div className="bg-white">
       <div className="page-x py-12 lg:py-16">
         <div className="max-w-3xl mx-auto">
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-light text-black text-center mb-4 lg:mb-6">FAQs</h2>
+        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-light text-black text-center mb-4 lg:mb-6">{c.title}</h2>
         <div>{items.map((f, i) => <FAQItem key={f.id} q={f.question} a={f.answer} defaultOpen={i === 0} />)}</div>
-        {showAll && <p className="mt-6 text-center"><Link to="/faq" className="text-sm underline underline-offset-4 hover:text-accent-dark transition-colors">View all</Link></p>}
+        {showAll && <p className="mt-6 text-center"><Link to="/faq" className="text-sm underline underline-offset-4 hover:text-accent-dark transition-colors">{c.view_all}</Link></p>}
         </div>
       </div>
     </div>

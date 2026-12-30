@@ -1,6 +1,8 @@
-const ITEMS = ['pH-Balanced', 'Biodegradable', 'Plant-Based', 'Ceramic-Safe', 'Rich Foam', 'Concentrated', 'Showroom Glow']
+import { useContent } from '../context/ContentContext.jsx'
 
 export default function Marquee() {
+  const ITEMS = useContent('home').marquee.map((m) => m.text).filter(Boolean)
+  if (!ITEMS.length) return null
   const row = [...ITEMS, ...ITEMS]
   return (
     <div className="bg-black text-white overflow-hidden border-y border-black" aria-hidden>

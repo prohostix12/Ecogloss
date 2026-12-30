@@ -21,6 +21,22 @@ npm install
 npm run dev
 ```
 
+## Deploy
+
+The storefront goes on **Vercel**, the API on **Render** (config in `render.yaml`), product images on **Cloudinary**.
+
+1. **Cloudinary** (free): sign up, then copy the `cloudinary://…` API environment variable from the dashboard.
+2. **Render**: New > Blueprint > pick this repo. Fill in `CLOUDINARY_URL`, an admin username, email and password,
+   and leave `CORS_ALLOWED_ORIGINS` blank for now. On first start it loads the catalogue from
+   `backend/initial_data/`. Note the address, e.g. `https://ecogloss-api.onrender.com`.
+3. **Vercel**: Add New > Project > import this repo. Root Directory `frontend` (Vite is detected), and add the
+   environment variable `VITE_API_URL` = `https://<your-render-address>/api`. Deploy.
+4. Back in Render, set `CORS_ALLOWED_ORIGINS` to your Vercel address (e.g. `https://your-shop.vercel.app`, no
+   trailing slash; separate several with commas) and save; it redeploys.
+
+Every push to `main` then redeploys both. Payment and SMS keys from `backend/.env.example` go in Render's
+Environment tab; Razorpay's webhook address becomes `https://<your-render-address>/api/orders/razorpay-webhook/`.
+
 ## API
 | Method | Path | Notes |
 |---|---|---|
@@ -45,6 +61,7 @@ or promote a customer from *Admin > Customers*). Staff also get an "Admin panel"
 | Orders | filter & search, view details, change status (cancelling returns stock) |
 | Delivery areas | search all Indian PIN codes by number, range, district or state; block or unblock delivery for one, several or a whole area; add a missing code |
 | Customers | search, suspend / reactivate, grant admin (superusers only) |
+| Website content | every word and picture on the site: logos, tab title & icon, menu, home banner, video, about / contact / shipping pages, footer, sign-in window, and text pages such as Terms and Privacy (add your own). Upload pictures and videos, reorder lists, restore any field or section to the original. Defaults live in `frontend/src/content/schema.js` |
 | Messages | contact-form inbox: read/unread, reply by email, delete |
 | Settings | shipping rate, free-shipping threshold, contact email / phone / hours (live on the storefront) |
 

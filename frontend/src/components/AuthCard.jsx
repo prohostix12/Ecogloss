@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useContent } from '../context/ContentContext.jsx'
 import { useSettings } from '../context/SettingsContext.jsx'
 import { ErrorBox } from './ui.jsx'
 
@@ -7,11 +8,7 @@ const box = 'h-11 rounded-lg border border-gray-300 bg-white text-[15px] outline
 const field = `w-full px-4 ${box}`
 const link = 'text-black font-medium underline underline-offset-4 hover:text-accent-dark disabled:text-gray-400 disabled:no-underline'
 
-const COPY = {
-  login: { title: 'Sign in', side: 'Bring back that showroom glow.', note: 'Sign in to see your orders and check out faster.', button: 'Sign in' },
-  register: { title: 'Create your account', side: 'Join EcoGloss.', note: 'Keep all your orders in one place and check out faster.', button: 'Send code' },
-  code: { title: 'Verify your number', side: 'One last step.', note: 'We check every mobile number, to keep accounts safe.', button: 'Verify and create account' },
-}
+const BUTTONS = { login: 'Sign in', register: 'Send code', code: 'Verify and create account' }
 
 // The API's own wording, without the field name in front
 const message = (err) => {
@@ -31,6 +28,8 @@ export default function AuthCard({ onDone, heading: Heading = 'h2' }) {
   const { login, sendCode, register } = useAuth()
   // Without SMS codes (the admin hasn't set up a provider yet), the account is made straight from the form
   const { phone_verification: verify } = useSettings()
+  const words = useContent('signin') // Admin → Website content → Sign-in window
+  const brand = useContent('brand')
   const id = useId()
   const [step, setStep] = useState('login') // login | register | code
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '', phone: '', password: '' })
@@ -40,7 +39,7 @@ export default function AuthCard({ onDone, heading: Heading = 'h2' }) {
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const t = step === 'register' && !verify ? { ...COPY.register, button: 'Create account' } : COPY[step]
+  const t = { title: words[`${step}_title`], side: words[`${step}_side`], note: words[`${step}_note`], button: step === 'register' && !verify ? 'Create account' : BUTTONS[step] }
 
   useEffect(() => {
     if (!wait) return
@@ -72,7 +71,7 @@ export default function AuthCard({ onDone, heading: Heading = 'h2' }) {
   return (
     <div className="grid md:grid-cols-[53fr_47fr] md:min-h-[290px] overflow-hidden rounded-2xl bg-white shadow-[0_32px_80px_-24px_rgba(0,0,0,.45)]">
       <div className="flex flex-col justify-center text-white text-center px-8 py-7 md:py-8" style={{ background: 'linear-gradient(180deg,#24400f 0%,#3f6a1a 55%,#6f9f35 120%)' }}>
-        <img src="/logo-white.svg" alt="EcoGloss" width="173" height="44" className="h-8 md:h-12 w-auto mx-auto" />
+        <img src={brand.logo_light} alt={brand.site_name} className="h-8 md:h-12 w-auto max-w-full mx-auto" />
         <p className="mt-4 md:mt-5 text-lg md:text-xl leading-snug font-medium text-balance">{t.side}</p>
         <p className="hidden md:block mt-1.5 text-sm text-white/85 max-w-[16rem] mx-auto text-balance">{t.note}</p>
       </div>
@@ -118,7 +117,7 @@ export default function AuthCard({ onDone, heading: Heading = 'h2' }) {
         {error && <ErrorBox>{error}</ErrorBox>}
         <button disabled={busy} className="h-11 rounded-lg bg-accent text-black font-medium transition-colors hover:bg-black hover:text-white disabled:opacity-60">{busy ? 'Please wait…' : t.button}</button>
         <p className="text-sm text-gray-600 text-center">
-          {step === 'login' && <>New to EcoGloss? <button type="button" className={link} onClick={() => go('register')}>Create an account</button></>}
+          {step === 'login' && <>New to {brand.site_name}? <button type="button" className={link} onClick={() => go('register')}>Create an account</button></>}
           {step === 'register' && <>Already have an account? <button type="button" className={link} onClick={() => go('login')}>Sign in</button></>}
           {step === 'code' && <>Didn't get it? <button type="button" className={link} disabled={busy || wait > 0} onClick={() => run(send)}>{wait > 0 ? `Send again in ${wait}s` : 'Send again'}</button></>}
         </p>

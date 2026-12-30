@@ -41,3 +41,44 @@ class CheckoutTests(TestCase):
         r = self.post("check-cart/", {"lines": [{"product": self.p.id, "slug": "foam"}, {"product": self.p.id, "slug": "something-else"}, {"product": self.gone.id, "slug": "old"}, {"product": 999, "slug": "x"}]}).json()["lines"]
         self.assertEqual([l["available"] for l in r], [True, False, False, False])
         self.assertEqual((r[0]["stock"], r[0]["item"]["price"]), (3, "499.00"))
+
+
+class OrderPhotoTests(TestCase):
+    """Each item in an order shows its product's photo: the cut-out if there is one, else the photo itself."""
+
+    def setUp(self):
+        import shutil
+        import tempfile
+
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.test import override_settings
+
+        from store.models import ProductImage
+
+        media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media, True)
+        over = override_settings(MEDIA_ROOT=media)
+        over.enable()
+        self.addCleanup(over.disable)
+        cache.clear()
+        cat = Category.objects.create(name="Wash")
+        png = lambda name: SimpleUploadedFile(name, b"\x89PNG\r\n\x1a\n" + b"0" * 32, content_type="image/png")
+        self.cut = Product.objects.create(name="Kit", category=cat, price="100", stock=5)
+        ProductImage.objects.create(product=self.cut, image=png("kit.png"), cutout=png("kit-cut.png"))
+        self.plain = Product.objects.create(name="Wax", category=cat, price="50", stock=5)
+        ProductImage.objects.create(product=self.plain, image=png("wax.png"))
+        self.bare = Product.objects.create(name="Mitt", category=cat, price="20", stock=5)
+
+    def test_items_carry_their_photo(self):
+        lines = [{"product": p.id, "quantity": 1} for p in (self.cut, self.plain, self.bare)]
+        r = self.client.post("/api/orders/", {**SHIP, "lines": lines}, content_type="application/json")
+        self.assertEqual(r.status_code, 201, r.content)
+        photos = {i["name"]: i["image"] for i in r.json()["items"]}
+        self.assertRegex(photos["Kit"], r"^http://testserver/media/products/cutouts/kit-cut.*\.png$")
+        self.assertRegex(photos["Wax"], r"^http://testserver/media/products/wax.*\.png$")
+        self.assertIsNone(photos["Mitt"])
+        # A product deleted after the order: the item stays, without a photo
+        self.plain.delete()
+        from .serializers import OrderSerializer
+        items = OrderSerializer(Order.objects.get()).data["items"]
+        self.assertIsNone(next(i for i in items if i["name"] == "Wax")["image"])

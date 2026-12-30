@@ -1,5 +1,7 @@
 import { EmptyState } from '../components/ui.jsx'
+import { useContent } from '../context/ContentContext.jsx'
 
 export default function NotFound() {
-  return <EmptyState title="Page not found." cta="Back to home" to="/" />
+  const c = useContent('shop')
+  return <EmptyState title={c.not_found} cta={c.not_found_button} to="/" />
 }

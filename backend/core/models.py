@@ -27,8 +27,8 @@ class SiteSettings(models.Model):
     free_shipping = models.BooleanField(default=False)
     free_shipping_over = models.DecimalField(max_digits=8, decimal_places=2, default="50.00")
     free_shipping_upto = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    contact_email = models.EmailField(default="hello@ecogloss.com")
-    contact_phone = models.CharField(max_length=40, default="+1 (555) 000-0000")
+    contact_email = models.EmailField(default="jkandjkgroup@gmail.com")
+    contact_phone = models.CharField(max_length=40, default="+91 73067 52719")
     business_hours = models.CharField(max_length=80, default="Mon – Fri, 9:00 – 17:00")
 
     class Meta:
@@ -78,3 +78,37 @@ class FAQ(models.Model):
 
     def __str__(self):
         return self.question
+
+
+class SiteContent(models.Model):
+    """The words and pictures of one part of the website (home page, footer, about page...), as the admin edits them.
+
+    `data` holds only what the admin has saved. The storefront starts from its own built-in text and fills in from here,
+    so a part nobody has edited yet looks exactly as the site was built.
+    """
+
+    key = models.SlugField(max_length=40, unique=True)
+    data = models.JSONField(default=dict)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["key"]
+        verbose_name = "website content"
+        verbose_name_plural = "website content"
+
+    def __str__(self):
+        return self.key
+
+
+class ContentFile(models.Model):
+    """A picture or video the admin uploaded for the website's pages."""
+
+    file = models.FileField(upload_to="content/")
+    name = models.CharField(max_length=200, blank=True)  # the file's name on the admin's computer
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name or self.file.name

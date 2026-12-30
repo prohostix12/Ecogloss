@@ -36,10 +36,20 @@ class CartCheckSerializer(serializers.Serializer):
 
 class OrderItemSerializer(serializers.ModelSerializer):
     line_total = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+    image = serializers.SerializerMethodField()
 
     class Meta:
         model = OrderItem
-        fields = ("name", "price", "quantity", "line_total")
+        fields = ("name", "price", "quantity", "line_total", "image")
+
+    def get_image(self, item):
+        """The product's main photo, without its background when there's a cut-out. None if the product is gone."""
+        first = next(iter(item.product.images.all()), None) if item.product else None
+        file = first and (first.cutout or first.image)
+        if not file:
+            return None
+        request = self.context.get("request")
+        return request.build_absolute_uri(file.url) if request else file.url
 
 
 class OrderSerializer(serializers.ModelSerializer):

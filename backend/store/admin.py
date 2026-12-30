@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Category, Product, ProductImage
+from .models import Review, Category, Product, ProductImage
 
 
 class ProductImageInline(admin.TabularInline):
@@ -21,3 +21,5 @@ class ProductAdmin(admin.ModelAdmin):
     search_fields = ("name",)
     prepopulated_fields = {"slug": ("name",)}
     inlines = [ProductImageInline]
+
+admin.site.register(Review)

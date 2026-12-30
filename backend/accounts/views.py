@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .phones import check_code, send_code
-from .serializers import LoginSerializer, RegisterSerializer, UserSerializer
+from .serializers import LoginSerializer, PasswordChangeSerializer, RegisterSerializer, UserSerializer
 
 
 def auth_payload(user):
@@ -74,3 +74,16 @@ class MeView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class PasswordChangeView(APIView):
+    """A signed-in customer changes their password: {"current_password", "new_password"}."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        ser = PasswordChangeSerializer(data=request.data, context={"request": request})
+        ser.is_valid(raise_exception=True)
+        request.user.set_password(ser.validated_data["new_password"])
+        request.user.save(update_fields=["password"])
+        return Response(status=status.HTTP_204_NO_CONTENT)

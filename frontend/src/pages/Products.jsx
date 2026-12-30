@@ -4,11 +4,13 @@ import ProductCard from '../components/ProductCard.jsx'
 import SearchField from '../components/SearchField.jsx'
 import Select from '../components/Select.jsx'
 import { ErrorBox, PageHeader, Spinner } from '../components/ui.jsx'
+import { useContent } from '../context/ContentContext.jsx'
 import useFetch from '../lib/useFetch.js'
 
 const SORTS = [['', 'Featured'], ['price', 'Price: low to high'], ['-price', 'Price: high to low'], ['name', 'Name']]
 
 export default function Products() {
+  const c = useContent('shop')
   const [params, setParams] = useSearchParams()
   const ordering = params.get('ordering') || ''
   const search = params.get('q') || ''
@@ -39,7 +41,7 @@ export default function Products() {
 
   return (
     <div>
-      <PageHeader label="Shop" title="Products" />
+      <PageHeader label={c.products_label} title={c.products_title} />
       <div className="page-x pb-6 flex items-center justify-between gap-6">
         <p className="hidden md:block text-sm text-gray-500" aria-live="polite">{!error && data && `${data.count} ${data.count === 1 ? 'product' : 'products'}`}</p>
         <div className="flex gap-3 w-full md:w-auto">
@@ -50,7 +52,7 @@ export default function Products() {
 
       <div className="page-x pb-20 lg:pb-28">
         {loading ? <Spinner /> : error ? <ErrorBox>Could not load products. Please try again.</ErrorBox> : data.results.length === 0 ? (
-          <p className="py-16 text-center text-gray-500">No products match your search.</p>
+          <p className="py-16 text-center text-gray-500">{c.no_results}</p>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-px p-px [&>*]:outline [&>*]:outline-1 [&>*]:outline-gray-200">
             {data.results.map((p) => <ProductCard key={p.id} product={p} />)}

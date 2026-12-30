@@ -4,12 +4,50 @@ import Select from '../components/Select.jsx'
 import { api, money } from '../lib/api.js'
 import { Badge, Confirm, Label, Modal, Page, Pager, Spinner, Table, btn, btnDanger, btnGhost, inp, useAdminList, useDebounced, useToast } from './ui.jsx'
 
-const EMPTY = { name: '', category: '', tagline: '', description: '', featuresText: '', size: '', price: '', compare_at_price: '', stock: 0, position: '', is_featured: false, is_active: true }
+// Headings most product pages use: one click adds the section, ready to fill in
+const COMMON = ['How to use', 'Why use it', "What's included", 'Product information', 'Shipping']
+const FORMAT_HINT = 'Formatting: **bold**, a line starting with "- " is a bullet, "1. " a numbered step, an empty line starts a new paragraph, [text](/page or https://…) is a link.'
+
+/** The folding sections under the product (How to use, What's included…): add, edit, reorder, remove. */
+function Sections({ value, onChange }) {
+  const put = (i, k, v) => onChange(value.map((s, j) => (j === i ? { ...s, [k]: v } : s)))
+  const move = (i, to) => { const next = [...value]; next.splice(to, 0, ...next.splice(i, 1)); onChange(next) }
+  const add = (title = '') => onChange([...value, { title, body: '' }])
+  const missing = COMMON.filter((t) => !value.some((s) => s.title.trim().toLowerCase() === t.toLowerCase()))
+  const small = 'w-7 h-7 border border-gray-300 bg-white text-sm leading-none hover:bg-black hover:text-white disabled:opacity-30 disabled:pointer-events-none'
+  return (
+    <div>
+      <p className="text-xs text-gray-600 mb-1">Product details sections <span className="text-gray-400">(shown under the product as sections a customer opens and closes)</span></p>
+      <p className="text-xs text-gray-400 mb-3">{FORMAT_HINT}</p>
+      <div className="space-y-3">
+        {value.map((s, i) => (
+          <div key={i} className="border border-gray-200 bg-white p-3 space-y-2">
+            <div className="flex items-center gap-2">
+              <input className={`${inp} flex-1`} required maxLength={120} placeholder="Heading, e.g. How to use" aria-label={`Section ${i + 1} heading`} value={s.title} onChange={(e) => put(i, 'title', e.target.value)} />
+              <button type="button" className={small} disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`Move section ${i + 1} up`} title="Move up">↑</button>
+              <button type="button" className={small} disabled={i === value.length - 1} onClick={() => move(i, i + 1)} aria-label={`Move section ${i + 1} down`} title="Move down">↓</button>
+              <button type="button" className={`${small} hover:!bg-red-600 hover:border-red-600`} onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label={`Remove section ${i + 1}`} title="Remove">×</button>
+            </div>
+            <textarea className={inp} rows={4} maxLength={5000} placeholder={'Text for this section.\n- A bullet point\n1. A numbered step'} aria-label={`Section ${i + 1} text`} value={s.body} onChange={(e) => put(i, 'body', e.target.value)} />
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 mt-3">
+        <button type="button" className={btnGhost} onClick={() => add()} disabled={value.length >= 20}>+ Add section</button>
+        {value.length < 20 && missing.map((t) => (
+          <button key={t} type="button" onClick={() => add(t)} className="text-xs border border-dashed border-gray-400 rounded-full px-3 py-1.5 text-gray-600 hover:border-black hover:text-black">+ {t}</button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const EMPTY = { name: '', category: '', tagline: '', description: '', featuresText: '', sections: [], size: '', price: '', compare_at_price: '', stock: 0, position: '', is_featured: false, is_active: true }
 
 function ProductForm({ product, categories, total, onClose, onSaved }) {
   const toast = useToast()
   const editing = !!product?.id
-  const [f, setF] = useState(() => product ? { ...EMPTY, ...product, compare_at_price: product.compare_at_price ?? '', featuresText: (product.features || []).join('\n') } : { ...EMPTY, category: categories[0]?.id ?? '' })
+  const [f, setF] = useState(() => product ? { ...EMPTY, ...product, compare_at_price: product.compare_at_price ?? '', featuresText: (product.features || []).join('\n'), sections: product.sections || [] } : { ...EMPTY, category: categories[0]?.id ?? '' })
   const [images, setImages] = useState(product?.images || [])
   const [queued, setQueued] = useState([])
   const [busy, setBusy] = useState(false)
@@ -26,6 +64,7 @@ function ProductForm({ product, categories, total, onClose, onSaved }) {
     const body = {
       name: f.name, category: Number(f.category), tagline: f.tagline, description: f.description, size: f.size,
       features: f.featuresText.split('\n').map((x) => x.trim()).filter(Boolean),
+      sections: f.sections.map((x) => ({ title: x.title.trim(), body: x.body.trim() })),
       price: f.price, compare_at_price: f.compare_at_price === '' ? null : f.compare_at_price,
       stock: Number(f.stock), is_featured: f.is_featured, is_active: f.is_active,
     }
@@ -69,8 +108,9 @@ function ProductForm({ product, categories, total, onClose, onSaved }) {
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-black w-4 h-4" checked={f.is_featured} onChange={set('is_featured')} /> Featured</label>
           </div>
         </div>
-        <Label label="Description"><textarea className={inp} rows={4} value={f.description} onChange={set('description')} /></Label>
+        <Label label="Description" hint={FORMAT_HINT}><textarea className={inp} rows={6} value={f.description} onChange={set('description')} /></Label>
         <Label label="Highlights" hint="One bullet point per line."><textarea className={inp} rows={4} value={f.featuresText} onChange={set('featuresText')} /></Label>
+        <Sections value={f.sections} onChange={(sections) => setF({ ...f, sections })} />
 
         <div>
           <p className="text-xs text-gray-600 mb-2">Images <span className="text-gray-400">(the first is the main photo, the second shows when a customer points at the product; JPG/PNG/WebP, max 8 MB each). Use square photos with a white or transparent background: product cards show only the product.</span></p>

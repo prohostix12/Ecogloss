@@ -5,7 +5,7 @@ from core.models import FAQ, ContactMessage, SiteSettings
 from orders import pincodes
 from orders.india import STATES
 from orders.models import Order, OrderItem
-from store.models import Category, Product, ProductImage
+from store.models import Category, Product, ProductImage, Review
 
 User = get_user_model()
 
@@ -35,19 +35,37 @@ class AdminProductImageSerializer(serializers.ModelSerializer):
         fields = ("id", "image", "alt", "position")
 
 
+class ProductSectionSerializer(serializers.Serializer):
+    """One folding section on the product page: a heading and its text (the site's light formatting)."""
+
+    title = serializers.CharField(max_length=120)
+    body = serializers.CharField(max_length=5000, allow_blank=True, trim_whitespace=False)
+
+    def validate_body(self, value):
+        return value.strip("\n ")
+
+
 class AdminProductSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.name", read_only=True)
     images = AdminProductImageSerializer(many=True, read_only=True)
     features = serializers.ListField(child=serializers.CharField(max_length=200), required=False)
+    sections = serializers.ListField(child=ProductSectionSerializer(), max_length=20, required=False)
     position = serializers.IntegerField(min_value=1, required=False)
 
     class Meta:
         model = Product
         fields = (
-            "id", "name", "slug", "category", "category_name", "tagline", "description", "features",
+            "id", "name", "slug", "category", "category_name", "tagline", "description", "features", "sections",
             "size", "price", "compare_at_price", "stock", "is_featured", "is_active", "position", "created_at", "images",
         )
         read_only_fields = ("slug", "created_at")
+
+    def validate_sections(self, value):
+        # A PATCH skips missing nested fields (DRF's partial mode reaches into the list), so check them here.
+        for i, s in enumerate(value):
+            if not s.get("title"):
+                raise serializers.ValidationError(f"Section {i + 1} needs a title.")
+        return [{"title": s["title"], "body": s.get("body", "")} for s in value]
 
     def validate(self, data):
         cmp_price, price = data.get("compare_at_price"), data.get("price", getattr(self.instance, "price", None))
@@ -125,3 +143,56 @@ class AdminPincodeAddSerializer(serializers.Serializer):
         if pincodes.lookup(value):
             raise serializers.ValidationError("This PIN code is already in the list.")
         return value
+
+
+class AdminReviewSerializer(serializers.ModelSerializer):
+    """Reviews for staff. Staff can show or hide any review. They can add one a customer sent another way, and change
+    the ones they added, but never change what a customer wrote themselves."""
+
+    product = serializers.PrimaryKeyRelatedField(queryset=Product.objects.all())
+    product_name = serializers.CharField(source="product.name", read_only=True)
+    product_slug = serializers.CharField(source="product.slug", read_only=True)
+    customer = serializers.EmailField(source="user.email", read_only=True, default=None)
+    customer_email = serializers.EmailField(write_only=True, required=False, allow_blank=True)
+    author = serializers.CharField(read_only=True)
+    author_name = serializers.CharField(max_length=80, required=False, allow_blank=True)
+    rating = serializers.IntegerField(min_value=1, max_value=5)
+    title = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    body = serializers.CharField(max_length=2000, required=False, allow_blank=True)
+
+    class Meta:
+        model = Review
+        fields = (
+            "id", "product", "product_name", "product_slug", "customer", "customer_email", "author", "author_name",
+            "rating", "title", "body", "verified", "added_by_staff", "is_visible", "created_at",
+        )
+        read_only_fields = ("id", "verified", "added_by_staff", "created_at")
+
+    def to_internal_value(self, data):
+        # A customer's own review: staff may only show or hide it
+        if self.instance is not None and not self.instance.added_by_staff:
+            data = {k: v for k, v in data.items() if k == "is_visible"}
+        return super().to_internal_value(data)
+
+    def validate(self, data):
+        if self.instance is not None and not self.instance.added_by_staff:
+            return data
+        email = (data.pop("customer_email", "") or "").strip().lower()
+        product = data.get("product") or (self.instance and self.instance.product)
+        user = self.instance.user if self.instance else None
+        if email:
+            user = User.objects.filter(email__iexact=email).first()
+            if not user:
+                raise serializers.ValidationError({"customer_email": "There's no customer account with this email."})
+            taken = Review.objects.filter(product=product, user=user).exclude(pk=getattr(self.instance, "pk", None))
+            if taken.exists():
+                raise serializers.ValidationError({"customer_email": "This customer has already reviewed this product."})
+        elif self.instance is None and not (data.get("author_name") or "").strip():
+            raise serializers.ValidationError({"author_name": "Give the reviewer's name, or the email of their account."})
+        from store.reviews import has_bought
+
+        data["user"] = user
+        # Only a linked account that really bought the product makes it a verified review
+        data["verified"] = has_bought(user, product)
+        data["added_by_staff"] = True
+        return data

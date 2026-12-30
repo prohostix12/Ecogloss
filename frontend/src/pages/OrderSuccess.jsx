@@ -1,4 +1,5 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
+import OrderItems from '../components/OrderItems.jsx'
 import { money } from '../lib/api.js'
 
 export default function OrderSuccess() {
@@ -10,7 +11,7 @@ export default function OrderSuccess() {
       <h1 className="text-3xl sm:text-4xl lg:text-5xl font-light mb-6">Order #{order.id} confirmed.</h1>
       <p className="text-gray-600 mb-10">Confirmation for {order.email}. Your order will be delivered to {[order.address, order.city, order.state].filter(Boolean).join(', ')} {order.postal_code}.</p>
       <ul className="border-t border-gray-300/60 text-sm">
-        {order.items.map((i) => <li key={i.name} className="flex justify-between py-4 border-b border-gray-300/60"><span>{i.name} × {i.quantity}</span><span>{money(i.line_total)}</span></li>)}
+        <OrderItems items={order.items} />
         <li className="flex justify-between py-4 text-gray-600"><span>Shipping</span><span>{Number(order.shipping) ? money(order.shipping) : 'Free'}</span></li>
         <li className="flex justify-between py-4 font-medium text-base"><span>Total</span><span>{money(order.total)}</span></li>
       </ul>

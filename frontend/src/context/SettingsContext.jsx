@@ -4,7 +4,7 @@ import { api, money } from '../lib/api.js'
 // Store-wide settings (shipping rules, contact details) managed from the admin panel.
 const DEFAULTS = {
   flat_shipping: 50, free_shipping: false, free_shipping_over: 0, free_shipping_upto: null,
-  contact_email: 'hello@ecogloss.com', contact_phone: '+1 (555) 000-0000', business_hours: 'Mon – Fri, 9:00 – 17:00',
+  contact_email: 'jkandjkgroup@gmail.com', contact_phone: '+91 73067 52719', business_hours: 'Mon – Fri, 9:00 – 17:00',
   online_payment: null, // set by the server: 'razorpay', 'demo' (development) or null
   phone_verification: false, // the server says whether sign-up texts a code
 }

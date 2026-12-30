@@ -142,3 +142,42 @@ class NoCodeSignUpTests(TestCase):
     def test_no_code_is_sent(self):
         self.assertEqual(self.post("register/code/").status_code, 400)
         self.assertFalse(PhoneCode.objects.exists())
+
+
+class AccountDetailsTests(TestCase):
+    """What a signed-in customer can change on their account page."""
+
+    def setUp(self):
+        from rest_framework.test import APIClient
+
+        cache.clear()
+        self.user = User.objects.create_user("anu@example.com", "anu@example.com", "Old-pass-2026!", first_name="Anu")
+        self.client = APIClient()
+        self.client.force_authenticate(self.user)
+
+    def test_change_name_but_not_email(self):
+        r = self.client.patch("/api/auth/me/", {"first_name": "Anupama", "last_name": "C", "email": "x@example.com"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.first_name, self.user.last_name, self.user.email), ("Anupama", "C", "anu@example.com"))
+
+    def test_change_password(self):
+        r = self.client.post("/api/auth/password/", {"current_password": "wrong", "new_password": "New-pass-2026!"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("current_password", r.json())
+        r = self.client.post("/api/auth/password/", {"current_password": "Old-pass-2026!", "new_password": "short"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        r = self.client.post("/api/auth/password/", {"current_password": "Old-pass-2026!", "new_password": "New-pass-2026!"}, format="json")
+        self.assertEqual(r.status_code, 204)
+        login = self.client.post("/api/auth/login/", {"email": "anu@example.com", "password": "New-pass-2026!"}, format="json")
+        self.assertEqual(login.status_code, 200)
+
+    def test_signed_out_cannot_change_password(self):
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.post("/api/auth/password/", {}, format="json").status_code, 401)
+
+    def test_weak_new_password_is_explained(self):
+        for weak in ("password123", "12345678901", "anu@example.com"):
+            r = self.client.post("/api/auth/password/", {"current_password": "Old-pass-2026!", "new_password": weak}, format="json")
+            self.assertEqual(r.status_code, 400)
+            self.assertTrue(r.json()["new_password"], weak)  # the reason, under the field it's about

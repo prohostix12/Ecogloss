@@ -28,6 +28,7 @@ export function AuthProvider({ children }) {
     sendCode: (form) => api('/auth/register/code/', { method: 'POST', body: form, auth: false }), // texts a code to form.phone
     register: (form) => authenticate('/auth/register/', form),
     logout: () => { tokens.clear(); setUser(null) },
+    updateUser: setUser, // after the account page saves the customer's details
   }), [user, loading, loginOpen, authenticate])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

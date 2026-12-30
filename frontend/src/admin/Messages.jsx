@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import { Badge, Card, Confirm, Modal, Page, Pager, Spinner, btn, btnDanger, btnGhost, fmtDateTime, useAdminList, useToast } from './ui.jsx'
+import Segments from '../components/Segments.jsx'
 
 export default function Messages() {
   const toast = useToast()

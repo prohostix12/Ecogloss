@@ -2,18 +2,23 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
+import { useContent } from '../context/ContentContext.jsx'
+import { SmartLink } from './RichText.jsx'
 import ScrollProgress from './ScrollProgress.jsx'
 import { CartIcon, CloseIcon, MenuIcon, SearchIcon, UserIcon } from './Icons.jsx'
 
-// `end`: the home link is marked as the current page only on the home page itself
-export const NAV = [
-  { to: '/', label: 'Explore', end: true },
-  { to: '/products', label: 'Products' },
-  { to: '/contact', label: 'Contact' },
-]
+/** The menu links from Admin → Website content. `end`: the home link is the current page only on the home page itself. */
+export function useNav() {
+  return useContent('menu').links.filter((n) => n.label && n.to).map((n) => ({ ...n, end: n.to === '/' }))
+}
+
+/** A desktop menu link: a rounded tile; the current page's tile is a soft tint of the brand green. */
+const TILE = 'text-black text-sm lg:text-base px-3 lg:px-4 py-1.5 lg:py-2 rounded-lg flex items-center transition-[background-color,box-shadow] duration-200'
 
 export default function Navbar() {
   const { count, setOpen: openCart } = useCart()
+  const NAV = useNav()
+  const brand = useContent('brand')
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const { user, setLoginOpen } = useAuth()
@@ -51,15 +56,19 @@ export default function Navbar() {
         <div className="grid grid-cols-[1fr_auto_1fr] items-center h-14 lg:h-16">
           {/* Left: nav links (desktop) / menu button (mobile) */}
           <div className="flex items-center h-full">
-            <div className="hidden md:flex items-center gap-8 lg:gap-12 h-full">
-              {NAV.map((n) => (
+            <div className="hidden md:flex items-center gap-2 lg:gap-4 h-full -ml-3 lg:-ml-4">
+              {NAV.map((n) => !n.to.startsWith('/') ? (
+                <SmartLink key={n.to} to={n.to} className={`${TILE} hover:bg-black/[0.04]`}>{n.label}</SmartLink>
+              ) : (
                 <NavLink
                   key={n.to}
                   to={n.to}
                   end={n.end}
                   className={({ isActive }) =>
-                    `relative text-black text-sm lg:text-base hover:text-accent transition-colors h-full flex items-center ${
-                      isActive ? 'font-medium after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-black' : 'font-normal'
+                    `${TILE} ${
+                      isActive
+                        ? 'font-medium bg-accent/[0.07] ring-1 ring-inset ring-accent/[0.12]'
+                        : 'font-normal hover:bg-black/[0.04]'
                     }`
                   }
                 >
@@ -73,8 +82,8 @@ export default function Navbar() {
           </div>
 
           {/* Centre: logo */}
-          <Link to="/" className="flex items-center justify-center" aria-label="EcoGloss home">
-            <img src="/logo.svg" alt="EcoGloss" width="110" height="28" className="h-6 lg:h-7 w-auto object-contain" />
+          <Link to="/" className="flex items-center justify-center" aria-label={`${brand.site_name} home`}>
+            <img src={brand.logo} alt={brand.site_name} className="h-6 lg:h-7 w-auto max-w-[40vw] object-contain" />
           </Link>
 
           {/* Right: account + cart */}
@@ -104,7 +113,7 @@ export default function Navbar() {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products" aria-label="Search products" className="flex-1 bg-transparent py-1 text-base outline-none placeholder:text-gray-400" />
           </form>
           {[...NAV, { to: '/account', label: user ? 'Account' : 'Sign in' }, { to: '/cart', label: 'Cart' }].map((n) => (
-            <Link key={n.to} to={n.to} onClick={n.to === '/account' ? askLogin : undefined} className="block page-x py-4 text-base border-b border-gray-200/50">{n.label}</Link>
+            <SmartLink key={n.to} to={n.to} onClick={n.to === '/account' ? askLogin : undefined} className="block page-x py-4 text-base border-b border-gray-200/50">{n.label}</SmartLink>
           ))}
         </div>
       )}

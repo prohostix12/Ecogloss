@@ -1,0 +1,416 @@
+[
+{
+ "model": "store.category",
+ "pk": 1,
+ "fields": {
+  "name": "Car Shampoo",
+  "slug": "car-shampoo"
+ }
+},
+{
+ "model": "store.category",
+ "pk": 2,
+ "fields": {
+  "name": "Concentrates",
+  "slug": "concentrates"
+ }
+},
+{
+ "model": "store.category",
+ "pk": 3,
+ "fields": {
+  "name": "Bundles",
+  "slug": "bundles"
+ }
+},
+{
+ "model": "store.category",
+ "pk": 5,
+ "fields": {
+  "name": "Premium Line",
+  "slug": "premium-line"
+ }
+},
+{
+ "model": "store.category",
+ "pk": 6,
+ "fields": {
+  "name": "Professional",
+  "slug": "professional"
+ }
+},
+{
+ "model": "store.category",
+ "pk": 7,
+ "fields": {
+  "name": "Best Value",
+  "slug": "best-value"
+ }
+},
+{
+ "model": "store.product",
+ "pk": 1,
+ "fields": {
+  "name": "EcoGloss Premium Wash",
+  "slug": "premium-wash",
+  "category": 5,
+  "tagline": "",
+  "description": "Our flagship pH-balanced formula delivers professional results with every wash. Safe for all paint types and ceramic coatings.",
+  "features": [
+   "pH-balanced, safe for ceramic coatings, wax and clear coat",
+   "Plant-based, biodegradable surfactants",
+   "Thick, rich foam that lifts dirt without scratching",
+   "Concentrated: more washes per bottle"
+  ],
+  "sections": [],
+  "size": "500 ml",
+  "price": "250.00",
+  "compare_at_price": null,
+  "stock": 100,
+  "is_featured": true,
+  "is_active": true,
+  "position": 1,
+  "created_at": "2026-12-15T11:29:02.017Z"
+ }
+},
+{
+ "model": "store.product",
+ "pk": 2,
+ "fields": {
+  "name": "EcoGloss Foam Cannon",
+  "slug": "foam-cannon",
+  "category": 6,
+  "tagline": "",
+  "description": "Create thick, luxurious foam with our professional-grade foam cannon. Compatible with most pressure washers.",
+  "features": [
+   "pH-balanced, safe for ceramic coatings, wax and clear coat",
+   "Plant-based, biodegradable surfactants",
+   "Thick, rich foam that lifts dirt without scratching",
+   "Concentrated: more washes per bottle"
+  ],
+  "sections": [],
+  "size": "500 ml",
+  "price": "349.00",
+  "compare_at_price": null,
+  "stock": 98,
+  "is_featured": true,
+  "is_active": true,
+  "position": 2,
+  "created_at": "2026-12-15T11:28:02.017Z"
+ }
+},
+{
+ "model": "store.product",
+ "pk": 3,
+ "fields": {
+  "name": "EcoGloss Pro Wash & Wax",
+  "slug": "ecogloss-pro-wash-wax",
+  "category": 1,
+  "tagline": "Clean and protect in one step.",
+  "description": "Cleans while leaving a light layer of protection that boosts gloss and water beading between detailing sessions.",
+  "features": [
+   "pH-balanced, safe for ceramic coatings, wax and clear coat",
+   "Plant-based, biodegradable surfactants",
+   "Thick, rich foam that lifts dirt without scratching",
+   "Concentrated: more washes per bottle"
+  ],
+  "sections": [],
+  "size": "500 ml",
+  "price": "399.00",
+  "compare_at_price": null,
+  "stock": 100,
+  "is_featured": false,
+  "is_active": true,
+  "position": 6,
+  "created_at": "2026-12-15T04:44:36.179Z"
+ }
+},
+{
+ "model": "store.product",
+ "pk": 4,
+ "fields": {
+  "name": "EcoGloss Pro Ceramic-Safe Wash",
+  "slug": "ecogloss-pro-ceramic-safe-wash",
+  "category": 1,
+  "tagline": "Maintenance wash for coated cars.",
+  "description": "Specially balanced to preserve ceramic coatings and sealants while removing road film and contaminants.",
+  "features": [
+   "pH-balanced, safe for ceramic coatings, wax and clear coat",
+   "Plant-based, biodegradable surfactants",
+   "Thick, rich foam that lifts dirt without scratching",
+   "Concentrated: more washes per bottle"
+  ],
+  "sections": [],
+  "size": "500 ml",
+  "price": "500.00",
+  "compare_at_price": null,
+  "stock": 100,
+  "is_featured": false,
+  "is_active": true,
+  "position": 5,
+  "created_at": "2026-12-15T04:44:36.195Z"
+ }
+},
+{
+ "model": "store.product",
+ "pk": 5,
+ "fields": {
+  "name": "EcoGloss Complete Kit",
+  "slug": "complete-kit",
+  "category": 7,
+  "tagline": "",
+  "description": "Everything you need for the perfect wash. Includes Premium Wash, microfiber towels, and applicator pads.",
+  "features": [
+   "pH-balanced, safe for ceramic coatings, wax and clear coat",
+   "Plant-based, biodegradable surfactants",
+   "Thick, rich foam that lifts dirt without scratching",
+   "Concentrated: more washes per bottle"
+  ],
+  "sections": [],
+  "size": "1 L",
+  "price": "499.00",
+  "compare_at_price": null,
+  "stock": 99,
+  "is_featured": false,
+  "is_active": true,
+  "position": 3,
+  "created_at": "2026-12-15T11:27:02.017Z"
+ }
+},
+{
+ "model": "store.product",
+ "pk": 6,
+ "fields": {
+  "name": "EcoGloss Pro Duo Pack",
+  "slug": "ecogloss-pro-duo-pack",
+  "category": 3,
+  "tagline": "Both formulas, one saving.",
+  "description": "Our two best-selling shampoos together, so you always have the right wash for the job.",
+  "features": [
+   "pH-balanced, safe for ceramic coatings, wax and clear coat",
+   "Plant-based, biodegradable surfactants",
+   "Thick, rich foam that lifts dirt without scratching",
+   "Concentrated: more washes per bottle"
+  ],
+  "sections": [],
+  "size": "2 x 500 ml",
+  "price": "499.00",
+  "compare_at_price": "699.00",
+  "stock": 100,
+  "is_featured": false,
+  "is_active": true,
+  "position": 4,
+  "created_at": "2026-12-15T04:44:36.227Z"
+ }
+},
+{
+ "model": "store.product",
+ "pk": 7,
+ "fields": {
+  "name": "EcoGloss Premium Car Shampoo",
+  "slug": "ecogloss-premium-car-shampoo",
+  "category": 1,
+  "tagline": "pH balanced formula.",
+  "description": "Premium car shampoo with a pH balanced formula and rich foaming action. It leaves a long lasting shine and protects your paint and coating.",
+  "features": [
+   "Long lasting shine",
+   "Rich foaming action",
+   "Protects paint and coating",
+   "pH balanced formula"
+  ],
+  "sections": [],
+  "size": "500 ml",
+  "price": "399.00",
+  "compare_at_price": null,
+  "stock": 100,
+  "is_featured": true,
+  "is_active": true,
+  "position": 7,
+  "created_at": "2026-12-17T09:08:00.786Z"
+ }
+},
+{
+ "model": "store.productimage",
+ "pk": 1,
+ "fields": {
+  "product": 1,
+  "image": "products/ecogloss-pro-car-shampoo-1.jpg",
+  "cutout": "products/cutouts/premium-wash-1.webp",
+  "alt": "EcoGloss Pro Car Shampoo",
+  "position": 0
+ }
+},
+{
+ "model": "store.productimage",
+ "pk": 2,
+ "fields": {
+  "product": 1,
+  "image": "products/ecogloss-pro-car-shampoo-2.jpg",
+  "cutout": "products/cutouts/premium-wash-2.webp",
+  "alt": "EcoGloss Pro Car Shampoo",
+  "position": 1
+ }
+},
+{
+ "model": "store.productimage",
+ "pk": 3,
+ "fields": {
+  "product": 2,
+  "image": "products/ecogloss-pro-citrus-foam-1.jpg",
+  "cutout": "products/cutouts/foam-cannon-1.webp",
+  "alt": "EcoGloss Pro Citrus Foam",
+  "position": 0
+ }
+},
+{
+ "model": "store.productimage",
+ "pk": 4,
+ "fields": {
+  "product": 2,
+  "image": "products/ecogloss-pro-citrus-foam-2.jpg",
+  "cutout": "products/cutouts/foam-cannon-2.webp",
+  "alt": "EcoGloss Pro Citrus Foam",
+  "position": 1
+ }
+},
+{
+ "model": "store.productimage",
+ "pk": 5,
+ "fields": {
+  "product": 3,
+  "image": "products/ecogloss-pro-wash-wax-1.jpg",
+  "cutout": "products/cutouts/ecogloss-pro-wash-wax-1.webp",
+  "alt": "EcoGloss Pro Wash & Wax",
+  "position": 0
+ }
+},
+{
+ "model": "store.productimage",
+ "pk": 6,
+ "fields": {
+  "product": 4,
+  "image": "products/ecogloss-pro-ceramic-safe-wash-1.jpg",
+  "cutout": "products/cutouts/ecogloss-pro-ceramic-safe-wash-1.webp",
+  "alt": "EcoGloss Pro Ceramic-Safe Wash",
+  "position": 0
+ }
+},
+{
+ "model": "store.productimage",
+ "pk": 7,
+ "fields": {
+  "product": 5,
+  "image": "products/ecogloss-pro-concentrate-1.jpg",
+  "cutout": "products/cutouts/complete-kit-1.webp",
+  "alt": "EcoGloss Pro Concentrate",
+  "position": 0
+ }
+},
+{
+ "model": "store.productimage",
+ "pk": 8,
+ "fields": {
+  "product": 5,
+  "image": "products/ecogloss-pro-concentrate-2.jpg",
+  "cutout": "products/cutouts/complete-kit-2.webp",
+  "alt": "EcoGloss Pro Concentrate",
+  "position": 1
+ }
+},
+{
+ "model": "store.productimage",
+ "pk": 9,
+ "fields": {
+  "product": 6,
+  "image": "products/ecogloss-pro-duo-pack-1.jpg",
+  "cutout": "products/cutouts/ecogloss-pro-duo-pack-1.webp",
+  "alt": "EcoGloss Pro Duo Pack",
+  "position": 0
+ }
+},
+{
+ "model": "store.productimage",
+ "pk": 10,
+ "fields": {
+  "product": 6,
+  "image": "products/ecogloss-pro-duo-pack-2.jpg",
+  "cutout": "products/cutouts/ecogloss-pro-duo-pack-2.webp",
+  "alt": "EcoGloss Pro Duo Pack",
+  "position": 1
+ }
+},
+{
+ "model": "store.productimage",
+ "pk": 23,
+ "fields": {
+  "product": 7,
+  "image": "products/ecogloss-premium-car-shampoo.jpg",
+  "cutout": "products/cutouts/ecogloss-premium-car-shampoo-1.webp",
+  "alt": "EcoGloss Premium Car Shampoo",
+  "position": 0
+ }
+},
+{
+ "model": "core.sitesettings",
+ "pk": 1,
+ "fields": {
+  "flat_shipping": "50.00",
+  "free_shipping": false,
+  "free_shipping_over": "50.00",
+  "free_shipping_upto": null,
+  "contact_email": "jkandjkgroup@gmail.com",
+  "contact_phone": "+91 73067 52719",
+  "business_hours": "Mon – Fri, 9:00 – 17:00"
+ }
+},
+{
+ "model": "core.faq",
+ "pk": 1,
+ "fields": {
+  "question": "What makes EcoGloss different?",
+  "answer": "EcoGloss car shampoos are formulated with premium pH-balanced ingredients that safely clean all paint types while protecting ceramic coatings and wax finishes. Our eco-friendly, biodegradable formula delivers professional results without harming the environment.",
+  "is_active": true,
+  "position": 1
+ }
+},
+{
+ "model": "core.faq",
+ "pk": 2,
+ "fields": {
+  "question": "How do I use EcoGloss shampoo?",
+  "answer": "Add the recommended amount to a bucket of water, or dilute in a foam cannon. Rinse the vehicle first, wash panel by panel from top to bottom, then rinse thoroughly and dry with a clean microfibre towel.",
+  "is_active": true,
+  "position": 2
+ }
+},
+{
+ "model": "core.faq",
+ "pk": 3,
+ "fields": {
+  "question": "Is it safe for all car finishes?",
+  "answer": "Yes. EcoGloss is pH-balanced and safe on paint, clear coat, ceramic coatings, wax and sealants, as well as glass, trim and wheels.",
+  "is_active": true,
+  "position": 3
+ }
+},
+{
+ "model": "core.faq",
+ "pk": 4,
+ "fields": {
+  "question": "How much product should I use per wash?",
+  "answer": "Our concentrated formula goes a long way: roughly 30 ml (two capfuls) in a 10 L bucket. For foam cannons use 30–50 ml topped up with water.",
+  "is_active": true,
+  "position": 4
+ }
+},
+{
+ "model": "core.faq",
+ "pk": 5,
+ "fields": {
+  "question": "Can it be used with foam cannons?",
+  "answer": "Absolutely. EcoGloss produces thick, clinging foam with foam cannons, and works just as well with wash mitts or the traditional bucket method.",
+  "is_active": true,
+  "position": 5
+ }
+}
+]

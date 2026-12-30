@@ -1,9 +1,11 @@
-// EcoGloss 500 ml flip-top bottle, modelled from the client's product photo.
+// EcoGloss 500 ml flip-top bottle (UTR, CLR and the two PRO colours), modelled from the client's product photo.
+// The Premium Car Shampoo bottle is a different shape: see premiumBottle.js.
 // The outline, label position and colours are measurements taken from that photo. 1 unit = 100 photo px,
 // the base sits at y = 0 and the front of the label faces +z.
 import * as THREE from 'three'
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { LABEL, drawLabel } from './labelArt.js'
+import { createPremiumBottle } from './premiumBottle.js'
 
 export const BOTTLE_HEIGHT = 20.25
 const BODY_R = 2.86
@@ -12,6 +14,15 @@ const SEAM = 19.55 // where the flip lid meets the cap
 const SEGMENTS = 160
 const NECK_R = 1.12
 export const MOUTH_Y = 18.4 // height of the opening
+export const PIVOT = 10 // bottles turn and lean about this height above their base
+
+// What the spill (spill.js) needs to know about a bottle: its centre of mass, where the cap sits and the opening is,
+// the rings it rolls on, how high the shampoo stands in the neck, and how far the cap must stay from it.
+const FLIP_SPILL = {
+  balance: 8.3, capMid: 18.4, mouthY: MOUTH_Y, liquidRest: 17.95, liquidLow: 16.2, reach: 14, gap: 4.5,
+  rings: [[0, 2.41], [0.45, 2.86], [13.2, 2.86], [15.2, 2.54], [18.35, 1.15]],
+  capRings: [[16.67, 1.575], [19.88, 1.575], [20.22, 1.2]],
+}
 
 // Shoulder: [height, radius] read off the silhouette
 const SHOULDER = [
@@ -19,8 +30,8 @@ const SHOULDER = [
   [15.0, 2.62], [15.2, 2.54], [15.4, 2.445], [15.6, 2.33], [15.8, 2.195], [16.0, 2.035], [16.2, 1.84], [16.36, 1.655],
 ]
 
-const v2 = (x, y) => new THREE.Vector2(x, y)
-const arc = (cx, cy, r, from, to, n = 10) =>
+export const v2 = (x, y) => new THREE.Vector2(x, y)
+export const arc = (cx, cy, r, from, to, n = 10) =>
   Array.from({ length: n + 1 }, (_, i) => {
     const a = from + ((to - from) * i) / n
     return v2(cx + Math.cos(a) * r, cy + Math.sin(a) * r)
@@ -48,14 +59,13 @@ function bodyGeometry() {
 }
 
 // Screw thread on the neck
-function threadGeometry() {
-  const turns = 2.25
+export function threadGeometry(neck = NECK_R, from = 17.02, turns = 2.25) {
   const pitch = 0.42
   class Helix extends THREE.Curve {
     getPoint(t, out = new THREE.Vector3()) {
       const a = t * turns * Math.PI * 2
-      const r = NECK_R - 0.05 + 0.07 * Math.min(1, t * 12, (1 - t) * 12)
-      return out.set(Math.sin(a) * r, 17.02 + t * turns * pitch, Math.cos(a) * r)
+      const r = neck - 0.05 + 0.07 * Math.min(1, t * 12, (1 - t) * 12)
+      return out.set(Math.sin(a) * r, from + t * turns * pitch, Math.cos(a) * r)
     }
   }
   return new THREE.TubeGeometry(new Helix(), 220, 0.085, 8)
@@ -100,7 +110,7 @@ function wrappedGrid(rows, { radial = false, flip = false } = {}) {
   return radial ? g.toNonIndexed() : toCreasedNormals(g, 0.6)
 }
 
-const plain = (g) => {
+export const plain = (g) => {
   const out = g.index ? g.toNonIndexed() : g
   out.deleteAttribute('uv')
   return out
@@ -196,14 +206,25 @@ function fadeTexture() {
   return t
 }
 
-/** id: 'utr' (matte black) or 'clr' (pastel fade). Returns a group; call userData.dispose() when done. */
+// Finish of each flip-top bottle. capTurn: where the cap's thumb recess points, as screwed on in the photos.
+const FINISH = {
+  utr: { body: () => ({ name: 'Soft-touch black', color: '#0a0a0a', roughness: 0.46 }), cap: '#050505', capTurn: -1.08 },
+  clr: { body: () => ({ name: 'Satin fade', map: fadeTexture(), roughness: 0.48 }), cap: '#050505', thread: '#BBBBD7' },
+  pro: { body: () => ({ name: 'Matte white', color: '#efefec', roughness: 0.52 }), cap: '#6aa11c', capTurn: -1.08 },
+  'pro-green': { body: () => ({ name: 'Matte pale green', color: '#d3e3b6', roughness: 0.52 }), cap: '#efefec' },
+}
+
+/**
+ * id: 'utr' (matte black), 'clr' (pastel fade), 'pro' (white, green cap), 'pro-green' (pale green, white cap)
+ * or 'premium' (the Premium Car Shampoo bottle). Returns a group; call userData.dispose() when done.
+ */
 export function createBottle(id, { anisotropy = 8 } = {}) {
+  if (id === 'premium') return createPremiumBottle({ anisotropy })
+  const finish = FINISH[id]
   const group = new THREE.Group()
   group.name = `EcoGloss-${id.toUpperCase()}`
 
-  const body = new THREE.Mesh(bodyGeometry(), id === 'utr'
-    ? new THREE.MeshPhysicalMaterial({ name: 'Soft-touch black', color: '#0a0a0a', roughness: 0.46 })
-    : new THREE.MeshPhysicalMaterial({ name: 'Satin fade', map: fadeTexture(), roughness: 0.48 }))
+  const body = new THREE.Mesh(bodyGeometry(), new THREE.MeshPhysicalMaterial(finish.body()))
   body.name = 'Body'
 
   const art = new THREE.Texture(drawLabel(id))
@@ -218,12 +239,11 @@ export function createBottle(id, { anisotropy = 8 } = {}) {
   label.name = 'Label'
   label.renderOrder = 1
 
-  const cap = new THREE.Mesh(capGeometry(), new THREE.MeshPhysicalMaterial({ name: 'Gloss black cap', color: '#050505', roughness: 0.14, side: THREE.DoubleSide }))
+  const cap = new THREE.Mesh(capGeometry(), new THREE.MeshPhysicalMaterial({ name: 'Gloss cap', color: finish.cap, roughness: 0.14, side: THREE.DoubleSide }))
   cap.name = 'Flip-top cap'
-  // In the photo the black bottle's cap is screwed on with its thumb recess to the left
-  if (id === 'utr') cap.rotation.y = -1.08
+  cap.rotation.y = finish.capTurn || 0
 
-  const thread = new THREE.Mesh(threadGeometry(), id === 'utr' ? body.material : new THREE.MeshPhysicalMaterial({ name: 'Thread', color: '#BBBBD7', roughness: 0.48 }))
+  const thread = new THREE.Mesh(threadGeometry(), finish.thread ? new THREE.MeshPhysicalMaterial({ name: 'Thread', color: finish.thread, roughness: 0.48 }) : body.material)
   thread.name = 'Neck thread'
 
   // Shampoo sitting in the neck, seen once the cap is off
@@ -233,11 +253,13 @@ export function createBottle(id, { anisotropy = 8 } = {}) {
   liquid.name = 'Shampoo'
 
   group.add(body, thread, liquid, label, cap)
-  Object.assign(group.userData, { cap, liquid })
-  group.userData.dispose = () => group.traverse((o) => {
-    o.geometry?.dispose()
-    o.material?.map?.dispose()
-    o.material?.dispose()
-  })
+  Object.assign(group.userData, { cap, liquid, spill: FLIP_SPILL })
+  group.userData.dispose = () => disposeAll(group)
   return group
 }
+
+export const disposeAll = (group) => group.traverse((o) => {
+  o.geometry?.dispose()
+  o.material?.map?.dispose()
+  o.material?.dispose()
+})

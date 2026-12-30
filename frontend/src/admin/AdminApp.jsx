@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useContent } from '../context/ContentContext.jsx'
 import { api } from '../lib/api.js'
 import Categories from './Categories.jsx'
+import Content from './Content.jsx'
 import Customers from './Customers.jsx'
 import Dashboard from './Dashboard.jsx'
 import Faqs from './Faqs.jsx'
@@ -10,6 +12,7 @@ import Messages from './Messages.jsx'
 import Orders from './Orders.jsx'
 import Pincodes from './Pincodes.jsx'
 import Products from './Products.jsx'
+import Reviews from './Reviews.jsx'
 import Settings from './Settings.jsx'
 import { Spinner, ToastProvider } from './ui.jsx'
 
@@ -21,6 +24,8 @@ const NAV = [
   ['/admin/orders', 'Orders', I('M6 2l-2 4v14h16V6l-2-4zM4 6h16M9 10a3 3 0 006 0')],
   ['/admin/pincodes', 'Delivery areas', I('M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z')],
   ['/admin/customers', 'Customers', I('M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0')],
+  ['/admin/reviews', 'Reviews', I('M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z')],
+  ['/admin/content', 'Website content', I('M4 4h16v16H4zM4 9h16M9 9v11M12 13h5M12 16.5h3')],
   ['/admin/faqs', 'FAQs', I('M12 21a9 9 0 100-18 9 9 0 000 18zM9.1 9a3 3 0 015.8 1c0 2-3 2.5-3 4.5M12 17.5h.01')],
   ['/admin/messages', 'Messages', I('M3 5h18v14H3zM3 7l9 7 9-7'), false, 'unread'],
   ['/admin/settings', 'Settings', I('M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z')],
@@ -32,6 +37,7 @@ const REVEAL = 'whitespace-nowrap transition-opacity duration-200 lg:opacity-0 l
 
 export default function AdminApp() {
   const { user, loading, logout } = useAuth()
+  const brand = useContent('brand')
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [unread, setUnread] = useState(0)
@@ -51,7 +57,7 @@ export default function AdminApp() {
 
   const sidebar = (
     <nav className="flex flex-col h-full overflow-y-auto overflow-x-hidden [scrollbar-width:none]">
-      <Link to="/admin" aria-label="EcoGloss admin" className="block mx-[18px] mt-6 mb-7 self-start overflow-hidden w-[95px] transition-[width] duration-200 lg:w-[36px] lg:group-hover/bar:w-[95px] lg:group-has-[:focus-visible]/bar:w-[95px]"><img src="/logo-white.svg" alt="" className="h-6 w-[95px] max-w-none" /></Link>
+      <Link to="/admin" aria-label={`${brand.site_name} admin`} className="block mx-[18px] mt-6 mb-7 self-start overflow-hidden w-[95px] transition-[width] duration-200 lg:w-[36px] lg:group-hover/bar:w-[95px] lg:group-has-[:focus-visible]/bar:w-[95px]"><img src={brand.logo_light} alt="" className="h-6 w-[95px] max-w-none object-contain object-left" /></Link>
       <ul className="flex-1 px-3 space-y-1">
         {NAV.map(([to, label, Icon, end, badge]) => (
           <li key={to}>
@@ -86,7 +92,7 @@ export default function AdminApp() {
         )}
         <header className="lg:hidden sticky top-0 z-40 h-14 bg-white border-b border-gray-200 flex items-center justify-between px-4">
           <button onClick={() => setOpen(true)} aria-label="Menu" className="p-2 -ml-2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
-          <img src="/logo.png" alt="EcoGloss" className="h-5" /><span className="w-8" />
+          <img src={brand.logo} alt={brand.site_name} className="h-5 max-w-[50vw] object-contain" /><span className="w-8" />
         </header>
         <main className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto">
           <Routes>
@@ -96,6 +102,8 @@ export default function AdminApp() {
             <Route path="orders" element={<Orders />} />
             <Route path="pincodes" element={<Pincodes />} />
             <Route path="customers" element={<Customers />} />
+            <Route path="reviews" element={<Reviews />} />
+            <Route path="content" element={<Content />} />
             <Route path="faqs" element={<Faqs />} />
             <Route path="messages" element={<Messages />} />
             <Route path="settings" element={<Settings />} />

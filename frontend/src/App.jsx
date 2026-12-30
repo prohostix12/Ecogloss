@@ -13,8 +13,7 @@ import Contact from './pages/Contact.jsx'
 import Home from './pages/Home.jsx'
 import About from './pages/About.jsx'
 import Shipping from './pages/Shipping.jsx'
-import InfoPage, { FaqPage, INFO_PATHS } from './pages/InfoPage.jsx'
-import NotFound from './pages/NotFound.jsx'
+import InfoPage, { FaqPage } from './pages/InfoPage.jsx'
 import OrderDetail from './pages/OrderDetail.jsx'
 import OrderSuccess from './pages/OrderSuccess.jsx'
 import ProductDetail from './pages/ProductDetail.jsx'
@@ -50,13 +49,15 @@ export default function App() {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order-success" element={<OrderSuccess />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/account/details" element={<Account section="details" />} />
+          <Route path="/account/password" element={<Account section="password" />} />
           <Route path="/account/orders/:id" element={<OrderDetail />} />
           <Route path="/about" element={<About />} />
           <Route path="/shipping" element={<Shipping />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/faq" element={<FaqPage />} />
-          {INFO_PATHS.map((p) => <Route key={p} path={p} element={<InfoPage />} />)}
-          <Route path="*" element={<NotFound />} />
+          {/* The admin's text pages (Terms, Privacy…), and "page not found" for any other address */}
+          <Route path="*" element={<InfoPage />} />
         </Routes>
         </div>
       </main>

@@ -13,14 +13,15 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core.models import FAQ, ContactMessage, SiteSettings
+from core import content
+from core.models import FAQ, ContactMessage, ContentFile, SiteContent, SiteSettings
 from orders import payments, pincodes
 from orders.models import Order, PincodeRule
-from store.models import Category, Product, ProductImage
+from store.models import Category, Product, ProductImage, Review
 
 from .serializers import (
     AdminCategorySerializer, AdminFAQSerializer, AdminMessageSerializer, AdminOrderSerializer, AdminPincodeAddSerializer, AdminProductImageSerializer,
-    AdminProductSerializer, AdminSettingsSerializer, AdminUserSerializer,
+    AdminProductSerializer, AdminReviewSerializer, AdminSettingsSerializer, AdminUserSerializer,
 )
 
 User = get_user_model()
@@ -177,6 +178,17 @@ class AdminMessageViewSet(StaffOnly, mixins.ListModelMixin, mixins.RetrieveModel
     http_method_names = ["get", "patch", "delete", "head", "options"]
 
 
+class AdminReviewViewSet(StaffOnly, viewsets.ModelViewSet):
+    """Every review, hidden ones too, newest first. Staff can hide or show any (PATCH is_visible), delete any, add one a
+    customer sent another way (POST), and change the ones staff added."""
+
+    serializer_class = AdminReviewSerializer
+    queryset = Review.objects.select_related("product", "user")
+    filterset_fields = ["is_visible", "rating", "product"]
+    search_fields = ["title", "body", "author_name", "user__email", "user__first_name", "product__name"]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+
 class AdminFAQViewSet(StaffOnly, viewsets.ModelViewSet):
     serializer_class = AdminFAQSerializer
     pagination_class = None
@@ -254,6 +266,43 @@ class AdminSettingsView(StaffOnly, APIView):
         ser.is_valid(raise_exception=True)
         ser.save()
         return Response(ser.data)
+
+
+class AdminContentView(StaffOnly, APIView):
+    """The website's editable text and pictures, one section at a time.
+
+    GET lists every saved section. PUT /<key>/ replaces that section with the fields sent; DELETE /<key>/ forgets
+    them, so the section goes back to the site's built-in content.
+    """
+
+    def get(self, request, key=None):
+        if key:
+            row = SiteContent.objects.filter(key=key).first()
+            return Response({"key": key, "data": row.data if row else {}, "updated_at": row and row.updated_at})
+        return Response({c.key: c.data for c in SiteContent.objects.all()})
+
+    def put(self, request, key=None):
+        data = content.clean_section(request.data.get("data"))
+        row, _ = SiteContent.objects.update_or_create(key=key, defaults={"data": data})
+        return Response({"key": key, "data": row.data, "updated_at": row.updated_at})
+
+    def delete(self, request, key=None):
+        SiteContent.objects.filter(key=key).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdminUploadView(StaffOnly, APIView):
+    """Takes a picture or video for the website's pages and answers with the address to use it at."""
+
+    parser_classes = [parsers.MultiPartParser, parsers.FormParser]
+
+    def post(self, request):
+        file = request.FILES.get("file")
+        if not file:
+            raise ValidationError({"file": "Choose a file to upload."})
+        kind = content.check_upload(file)
+        row = ContentFile.objects.create(file=file, name=file.name[:200])
+        return Response({"url": row.file.url, "kind": kind, "name": row.name}, status=status.HTTP_201_CREATED)
 
 
 class AdminStatsView(StaffOnly, APIView):
