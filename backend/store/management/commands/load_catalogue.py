@@ -22,7 +22,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if Product.objects.exists():
-            self.stdout.write("Catalogue already loaded; nothing to do.")
+            self.restore_missing_images()
             return
         with transaction.atomic():
             call_command("loaddata", str(DATA / "catalogue.json"), verbosity=0)
@@ -33,3 +33,22 @@ class Command(BaseCommand):
                             field.save(Path(field.name).name, File(fh), save=False)
                 img.save()
         self.stdout.write(self.style.SUCCESS(f"Loaded {Product.objects.count()} products."))
+
+    def restore_missing_images(self):
+        """Upload again any catalogue image the file storage no longer has, e.g. after switching it to Cloudinary.
+
+        Images added later in the admin aren't in initial_data, so they're left as they are.
+        """
+        restored = 0
+        for img in ProductImage.objects.all():
+            changed = False
+            for field in (img.image, img.cutout):
+                source = DATA / "media" / field.name if field.name else None
+                if source and source.is_file() and not field.storage.exists(field.name):
+                    with open(source, "rb") as fh:
+                        field.save(source.name, File(fh), save=False)
+                    changed = True
+                    restored += 1
+            if changed:
+                img.save()
+        self.stdout.write(f"Catalogue already loaded; restored {restored} missing image(s).")
